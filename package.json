@@ -1,7 +1,7 @@
 {
   "name": "bar_beat_counter",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Bar Beat Counter, a LUNA Add On built with @uaudio/luna-builder-sdk",
   "scripts": {
