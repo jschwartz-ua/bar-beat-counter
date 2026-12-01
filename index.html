@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bar Beat Counter</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --led: #ff2a14;
+      --led-glow: rgba(255, 50, 20, 0.75);
+      --led-off: rgba(255, 40, 20, 0.07);
+      --print: #e6d3a8;            /* cream lettering */
+      --print-dim: #a8936a;
+      --type: Futura, "Avenir Next", "Century Gothic", Helvetica, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; user-select: none; font: 13px var(--type); color: var(--print);
+      display: flex; flex-direction: column;
+      /* Walnut veneer: long grain streaks over a warm brown base, with a soft sheen. */
+      background:
+        linear-gradient(180deg, rgba(255,220,170,0.10), rgba(0,0,0,0) 30%, rgba(0,0,0,0.35)),
+        repeating-linear-gradient(92deg,
+          rgba(0,0,0,0.00) 0 6px, rgba(0,0,0,0.18) 6px 8px, rgba(0,0,0,0.00) 8px 15px,
+          rgba(255,200,140,0.06) 15px 17px, rgba(0,0,0,0.10) 17px 22px, rgba(0,0,0,0.00) 22px 31px),
+        repeating-linear-gradient(88deg,
+          #5b3a20 0 40px, #4a2e18 40px 58px, #66432a 58px 95px, #523320 95px 130px),
+        #4f321d;
+    }
+
+    header {
+      display: flex; align-items: center; gap: 10px; padding: 10px 16px 6px;
+      text-transform: uppercase; letter-spacing: 0.22em; font-size: 10px;
+    }
+    #brand { font-weight: 700; color: var(--print); text-shadow: 0 1px 0 rgba(0,0,0,0.6); white-space: nowrap; }
+    #status { margin-left: auto; color: var(--print-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.12em; }
+
+    main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 8px 14px 16px; }
+
+    /* Smoked-glass display window set into the wood. */
+    .glass {
+      width: 100%; max-width: 560px; padding: 18px 16px 14px; border-radius: 12px;
+      background:
+        radial-gradient(120% 70% at 30% 0%, rgba(255,255,255,0.07), rgba(255,255,255,0) 60%),
+        linear-gradient(#120606, #070202);
+      border: 2px solid #1b0f07;
+      box-shadow: inset 0 3px 14px rgba(0,0,0,0.9), 0 1px 0 rgba(255,210,160,0.18), 0 0 0 5px #2a190c, 0 0 0 6px rgba(255,210,160,0.12);
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    .row { display: flex; align-items: flex-end; justify-content: center; gap: clamp(8px, 4vw, 26px); }
+    .field { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .field label { font-size: 9px; letter-spacing: 0.25em; color: var(--print-dim); text-transform: uppercase; }
+
+    .seg { display: inline-flex; height: var(--h); filter: drop-shadow(0 0 3px var(--led-glow)); }
+    .seg svg { height: 100%; width: auto; overflow: visible; }
+    .seg polygon, .seg circle { fill: var(--led-off); }
+    .seg .on { fill: var(--led); }
+    #bar, #beat { --h: clamp(54px, 19vw, 112px); }
+    #ticks { --h: clamp(24px, 8vw, 46px); }
+    #time { --h: clamp(28px, 9vw, 50px); }
+    #tempo, #meter { --h: clamp(16px, 5vw, 24px); }
+
+    .lamp { display: flex; align-items: center; gap: 6px; font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--print-dim); padding-bottom: 2px; }
+    .lamp i { width: 8px; height: 8px; border-radius: 50%; background: #3a0d08; box-shadow: inset 0 1px 1px rgba(0,0,0,0.6); }
+    body.playing .lamp i { background: var(--led); box-shadow: 0 0 6px var(--led-glow); }
+    body.playing .lamp { color: var(--print); }
+
+    /* Brushed-aluminium push keys. */
+    #controls { display: flex; gap: 10px; }
+    #controls button {
+      font: 700 10px var(--type); letter-spacing: 0.18em; text-transform: uppercase; color: #2a2a2a;
+      padding: 9px 14px; min-width: 70px; border-radius: 4px; cursor: pointer; border: 1px solid #6d6d6d;
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 1px, rgba(0,0,0,0.04) 1px 2px),
+        linear-gradient(#f2f2f0, #b9b9b6);
+      box-shadow: 0 3px 0 #4b4b49, 0 4px 6px rgba(0,0,0,0.5), inset 0 1px 0 #fff;
+    }
+    #controls button:active, body.playing #play { transform: translateY(2px); box-shadow: 0 1px 0 #4b4b49, 0 2px 3px rgba(0,0,0,0.5), inset 0 1px 0 #fff; }
+    body.playing #play { background: linear-gradient(#d9d9d6, #a6a6a3); }
+  </style>
+</head>
+<body>
+  <header>
+    <span id="brand">Bar · Beat</span>
+    <span id="status">Connecting…</span>
+  </header>
+  <main>
+    <div class="glass">
+      <div class="row">
+        <div class="field"><div class="seg" id="bar"></div><label>Bar</label></div>
+        <div class="field"><div class="seg" id="beat"></div><label>Beat</label></div>
+        <div class="field"><div class="seg" id="ticks"></div><label>Ticks</label></div>
+      </div>
+      <div class="field"><div class="seg" id="time"></div><label>Min · Sec</label></div>
+      <div class="row">
+        <div class="field"><div class="seg" id="tempo"></div><label>BPM</label></div>
+        <div class="field"><div class="seg" id="meter"></div><label>Meter</label></div>
+        <div class="field lamp"><i></i>Play</div>
+      </div>
+    </div>
+    <div id="controls">
+      <button id="start" title="Go to bar 1">◀◀ Start</button>
+      <button id="play" title="Play / pause">▶ Play</button>
+      <button id="stop" title="Stop">■ Stop</button>
+    </div>
+  </main>
+  <script src="vendor/luna.global.js"></script>
+  <script src="segments.js"></script>
+  <script src="logic.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+    "package_name": "Bar Beat Counter",
+    "id": "io.github.jschwartz-ua.bar_beat_counter",
+    "title": "Bar Beat Counter",
+    "version": "0.1.0",
+    "manufacturer": "jschwartz-ua",
+    "description": "Shows the current song position in bars, beats and time, in large type that follows LUNA's playhead.",
+    "categories": [
+        "Utility"
+    ],
+    "sdk_version": "3.1.2",
+    "min_luna_version": "3.1.2",
+    "engines": [
+        "luna"
+    ],
+    "html": "index.html",
+    "target": "browser"
+}
